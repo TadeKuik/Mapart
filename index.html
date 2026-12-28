@@ -279,7 +279,9 @@ figcaption .pick{max-width:360px}
 .order .row{flex-wrap:wrap;justify-content:flex-start}
 select,.mini{font:inherit;font-size:15px;padding:8px 12px;background:var(--panel);color:var(--text);border:2px solid var(--line);cursor:pointer}
 .warnline{color:#ff8a80;font-weight:700}
-#giveForm input,#giveForm textarea{margin-top:10px}
+#priceForm label{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:8px}
+#priceForm input{width:110px;min-width:0;font:inherit;font-size:16px;padding:8px;background:var(--bg);color:var(--text);border:2px solid var(--line)}
+#priceForm .wide{margin-top:16px}
 .auth input{margin-top:10px}
 .auth .btn{width:100%;margin-top:12px}
 .auth .mini{margin:10px 4px 0}
@@ -312,7 +314,7 @@ document.documentElement.dataset.theme = saved || "dark";
       <div class="actions"><a class="btn start" href="#order">Order a mapart</a></div>
       <a class="show" href="#examples" aria-label="See examples"><img id="homeArt" alt="Preview of a full art mapart in an item frame"></a>
       <div class="tiles">
-        <a href="#prices"><b>Prices</b>from 225M</a>
+        <a href="#prices"><b>Prices</b>from <data id="fromPrice">225M</data></a>
         <a href="#examples"><b>Examples</b>see the styles</a>
       </div>
     </div>
@@ -320,7 +322,7 @@ document.documentElement.dataset.theme = saved || "dark";
 
   <section class="page" id="prices" hidden>
     <h2>Price list</h2>
-    <div class="sub">All prices are per 1x1 mapart. We only make 1x1. Removing our logo: +180M.</div>
+    <div class="sub">All prices are per 1x1 mapart. We only make 1x1. Removing our logo: +<data class="logoFee">100M</data>.</div>
     <div class="switch tabs">
       <button type="button" data-tab="carpet" aria-pressed="true">Carpet</button>
       <button type="button" data-tab="blocks" aria-pressed="false">Blocks</button>
@@ -355,10 +357,10 @@ document.documentElement.dataset.theme = saved || "dark";
         </table>
       </div>
       <div class="card"><h3>50+ viewer streamers</h3><div class="big">15% extra</div>off block maparts</div>
-      <div class="card"><h3>Example</h3><p>3 carpet full arts with the same background</p><p><s>1080M</s></p><div class="big">756M</div>You save 324M</div>
+      <div class="card"><h3>Example</h3><p>3 carpet full arts with the same background</p><p><s id="exFull">1080M</s></p><div class="big" id="exPrice">756M</div>You save <data id="exSave">324M</data></div>
       <a class="btn" href="#order">Use a discount</a>
     </div>
-    <div class="floor">A mapart never costs less than 180M after discounts. Removing the logo (+180M) is not discounted.</div>
+    <div class="floor">A mapart never costs less than <data class="minFee">180M</data> after discounts. Removing the logo (+<data class="logoFee">100M</data>) is not discounted.</div>
   </section>
 
   <section class="page" id="order" hidden>
@@ -391,7 +393,7 @@ document.documentElement.dataset.theme = saved || "dark";
           <label><input type="radio" name="amount" value="3"><span>3</span></label>
         </div></fieldset>
         <fieldset><legend>5. Our logo</legend><div class="opts">
-          <label><input type="checkbox" id="nologo"><span>Remove logo (+180M each)</span></label>
+          <label><input type="checkbox" id="nologo"><span><div>Remove logo (+<data class="logoFee">100M</data> each)</div></span></label>
         </div></fieldset>
         <fieldset id="sameBox"><div class="opts">
           <label><input type="checkbox" id="same"><span>Same background, different text</span></label>
@@ -416,7 +418,6 @@ document.documentElement.dataset.theme = saved || "dark";
           <div class="hint">No picture yet? <a href="https://www.canva.com" target="_blank" rel="noopener">Make one on Canva</a>, save it and choose it here.</div>
         </fieldset>
         <fieldset id="f1" hidden><legend>Name on the mapart</legend><input type="text" id="t1" maxlength="60" placeholder="Which name should be on it?" aria-label="Name on the mapart"></fieldset>
-        <fieldset id="f2" hidden><legend>Media</legend><input type="text" id="t2" maxlength="80" placeholder="For example twitch.tv/yourname" aria-label="Media"></fieldset>
         <fieldset id="f3" hidden><legend>Extra text</legend><input type="text" id="t3" maxlength="100" placeholder="Which extra text?" aria-label="Extra text"></fieldset>
         <fieldset><legend>Anything else? (optional)</legend>
           <textarea id="details" rows="3" maxlength="500" aria-label="Anything else"></textarea>
@@ -480,19 +481,19 @@ document.documentElement.dataset.theme = saved || "dark";
     <div class="stack wide-stack">
       <div class="card center" id="adminGate"></div>
       <div id="adminBody" hidden>
-        <div class="switch"><button type="button" data-admin="orders" aria-pressed="true">Orders</button><button type="button" data-admin="gives" aria-pressed="false">Giveaways</button></div>
+        <div class="switch"><button type="button" data-admin="orders" aria-pressed="true">Orders</button><button type="button" data-admin="prices" aria-pressed="false">Prices</button></div>
         <div id="admin-orders">
           <select id="filter" aria-label="Filter by status"><option value="">All orders</option></select>
           <div id="allOrders" class="list"></div>
         </div>
-        <div id="admin-gives" hidden>
-          <form class="card" id="giveForm">
-            <h3>New giveaway on the website</h3>
-            <input type="text" id="gTitle" maxlength="60" placeholder="Title, for example 100M giveaway" required aria-label="Title">
-            <textarea id="gText" rows="3" maxlength="400" placeholder="How to join, when it ends" required aria-label="Text"></textarea>
-            <button class="btn wide">Add giveaway</button>
+        <div id="admin-prices" hidden>
+          <form class="card" id="priceForm" novalidate>
+            <h3>Change prices</h3>
+            <p>All numbers are in M. Press Save and the whole website uses them.</p>
+            <div id="priceFields"></div>
+            <button class="btn wide">Save prices</button>
+            <p id="priceMsg" role="status"></p>
           </form>
-          <div id="giveList" class="list"></div>
         </div>
       </div>
     </div>
@@ -509,27 +510,51 @@ document.documentElement.dataset.theme = saved || "dark";
 </footer>
 
 <script>
-// CHANGE PRICES HERE (in M). The price list and calculator both use these.
+// Starting prices (in M). Prices saved in the admin panel replace these.
 const PRICES = {
   carpet: { skin:{base:225,extras:[18,18,18]}, face:{base:315,extras:[18,18,18]}, full:{base:360,extras:[9,9,13.5]} },
   blocks: { skin:{base:315,extras:[18,18,18]}, face:{base:405,extras:[13.5,13.5,13.5]}, full:{base:675,extras:[13.5,13.5,13.5]} }
 };
-const MINIMUM = 180;
-const LOGO_FEE = 180;
+let MINIMUM = 180;
+let LOGO_FEE = 100;
 const TYPES = { skin:"Only skin", face:"Only face", full:"Full art" };
 const EXTRAS = ["Name","Media","Extra text"];
 const $ = id => document.getElementById(id);
 const money = n => Math.round(n * 100) / 100 + "M";
 const row = (a, b, c = "") => `<div class="row ${c}"><span>${a}</span><span>${b}</span></div>`;
 
-for (const material in PRICES) {
-  $("list-" + material).innerHTML = Object.entries(PRICES[material]).map(([type, p]) =>
-    `<div class="tier">${row(TYPES[type], p.base + "M", "main")}` +
-    (material === "blocks" && type === "full" ? "<small>Needs 15+ average viewers</small>" : "") +
-    EXTRAS.map((e, i) => row("+ " + e, p.extras[i] + "M", "extra")).join("") +
-    `<button type="button" class="pick" data-material="${material}" data-type="${type}">Choose this</button></div>`
-  ).join("");
+function renderPrices() {
+  for (const material in PRICES) {
+    $("list-" + material).innerHTML = Object.entries(PRICES[material]).map(([type, p]) =>
+      `<div class="tier">${row(TYPES[type], p.base + "M", "main")}` +
+      (material === "blocks" && type === "full" ? "<small>Needs 15+ average viewers</small>" : "") +
+      EXTRAS.map((e, i) => row("+ " + e, p.extras[i] + "M", "extra")).join("") +
+      `<button type="button" class="pick" data-material="${material}" data-type="${type}">Choose this</button></div>`
+    ).join("");
+  }
+  $("fromPrice").textContent = money(Math.min(...Object.values(PRICES).flatMap(m => Object.values(m).map(p => p.base))));
+  document.querySelectorAll(".logoFee").forEach(e => e.textContent = money(LOGO_FEE));
+  document.querySelectorAll(".minFee").forEach(e => e.textContent = money(MINIMUM));
+  const before = PRICES.carpet.full.base * 3, after = Math.max(before * .7, MINIMUM * 3);
+  $("exFull").textContent = money(before);
+  $("exPrice").textContent = money(after);
+  $("exSave").textContent = money(before - after);
 }
+
+// Takes over saved prices, skipping anything that isn't a normal number
+function usePrices(saved) {
+  const ok = n => typeof n === "number" && n >= 0 && n < 1e6;
+  for (const material in PRICES) for (const type in PRICES[material]) {
+    const to = PRICES[material][type], from = saved?.prices?.[material]?.[type];
+    if (ok(from?.base)) to.base = from.base;
+    to.extras = to.extras.map((old, i) => ok(from?.extras?.[i]) ? from.extras[i] : old);
+  }
+  if (ok(saved?.minimum)) MINIMUM = saved.minimum;
+  if (ok(saved?.logo)) LOGO_FEE = saved.logo;
+  renderPrices();
+}
+try { usePrices(JSON.parse(localStorage.getItem("prices"))); } catch {}
+renderPrices();
 
 let orderText = "";
 function calculate() {
@@ -541,7 +566,7 @@ function calculate() {
   $("sameBox").hidden = amount === 1;
   $("bgBox").hidden = type !== "skin";
   $("copy").textContent = "Copy my order";
-  [1, 2, 3].forEach(i => $("f" + i).hidden = !$("x" + i).checked);
+  [1, 3].forEach(i => $("f" + i).hidden = !$("x" + i).checked);
 
   const needed = type === "full" ? 15 : 10;
   const locked = blocks && viewers < needed;
@@ -572,7 +597,7 @@ function calculate() {
     price *= .85;
   }
   if (price < MINIMUM * amount) {
-    lines += row("180M minimum per mapart", "+" + money(MINIMUM * amount - price));
+    lines += row(money(MINIMUM) + " minimum per mapart", "+" + money(MINIMUM * amount - price));
     price = MINIMUM * amount;
   }
 
@@ -621,7 +646,7 @@ function passes(box) {
   const problems = [];
   if (!u.ok) problems.push(["user", "Type your Minecraft username (Java: 3 to 16 letters, numbers or _)."]);
   if (!file) problems.push(["pic", "Choose your picture."]);
-  [["Name on the mapart", 1], ["Media", 2], ["Extra text", 3]].forEach(([label, i]) => { if ($("x" + i).checked && !$("t" + i).value.trim()) problems.push(["t" + i, "Fill in: " + label + "."]); });
+  [["Name on the mapart", 1], ["Extra text", 3]].forEach(([label, i]) => { if ($("x" + i).checked && !$("t" + i).value.trim()) problems.push(["t" + i, "Fill in: " + label + "."]); });
   $(box).hidden = !problems.length;
   if (!problems.length) return true;
   $(box).innerHTML = problems.map(p => "<div>" + p[1] + "</div>").join("");
@@ -642,7 +667,7 @@ function currentOrder() {
     amount: Number(form.amount.value), viewers: form.material.value === "blocks" ? Number($("viewers").value) : 0,
     x1: $("x1").checked, x2: $("x2").checked, x3: $("x3").checked, nologo: $("nologo").checked,
     same: Number(form.amount.value) > 1 && $("same").checked,
-    nameText: $("x1").checked ? $("t1").value.trim() : "", mediaText: $("x2").checked ? $("t2").value.trim() : "",
+    nameText: $("x1").checked ? $("t1").value.trim() : "",
     extraText: $("x3").checked ? $("t3").value.trim() : "", details: $("details").value.trim()
   };
   o.price = priceOf(o);
@@ -664,7 +689,7 @@ function orderAsText(o, picture) {
     "DONUTMAPART ORDER",
     "Username: " + o.username,
     o.x1 ? "Name on the mapart: " + o.nameText : "",
-    o.x2 ? "Media: " + o.mediaText : "",
+    o.x2 ? "Media icon: yes" : "",
     o.x3 ? "Extra text: " + o.extraText : "",
     `Mapart: ${o.amount}x ${TYPES[o.type]} (${o.material}), 1x1`,
     o.same ? "Same background, different text" : "",
@@ -692,9 +717,11 @@ $("form").addEventListener("input", () => $("placed").textContent = "");
 calculate();
 
 // "Choose this" buttons fill in the order form
-document.querySelectorAll(".pick").forEach(b => b.onclick = () => {
-  $("form").material.value = b.dataset.material;
-  $("form").type.value = b.dataset.type;
+$("prices").addEventListener("click", event => {
+  const pick = event.target.closest(".pick");
+  if (!pick) return;
+  $("form").material.value = pick.dataset.material;
+  $("form").type.value = pick.dataset.type;
   calculate();
   location.hash = "order";
   goStep(1);
@@ -912,7 +939,8 @@ async function start() {
       el("div", { textContent: `#${id.slice(0, 6)} • ${when} • ${o.status}` }));
     if (admin) card.append(el("div", { textContent: o.email }));
     card.append(el("pre", { textContent: text }));
-    if (admin && !(Math.abs(priceOf(o) - o.price) < .01))
+    // Orders from before the last price change are not checked, they used older prices
+    if (admin && !(o.createdAt?.seconds < pricesChanged) && !(Math.abs(priceOf(o) - o.price) < .01))
       card.append(el("div", { className: "warnline", textContent: `Check the price! It should be ${money(priceOf(o))} with today's prices.` }));
     if (hasPicture) card.append(el("img", { src: o.picture, alt: "Picture for this order" }));
     const tools = el("div", { className: "row" });
@@ -962,27 +990,58 @@ async function start() {
       fs.query(fs.collection(db, "orders"), fs.orderBy("createdAt", "desc"), fs.limit(100)),
       snap => { allDocs = snap.docs; showAll(); },
       error => { console.error(error); note("allOrders", "Could not load orders. Check the database rules."); });
-    refreshGives();
   });
 
-  // Giveaways shown on the Discord page
-  const original = [...$("liveGive").childNodes];
-  let gives = [];
-  function refreshGives() {
-    const join = () => el("a", { className: "btn", href: "https://discord.com/invite/WcRZWTz2De", target: "_blank", rel: "noopener", textContent: "Join the Discord" });
-    if (gives.length) $("liveGive").replaceChildren(...gives.flatMap(d => [el("h3", { textContent: d.data().title }), el("p", { textContent: d.data().text })]), join());
-    else $("liveGive").replaceChildren(...original);
-    $("giveList").replaceChildren(...(isAdmin() ? gives : []).map(d => el("div", { className: "card order" },
-      el("h3", { textContent: d.data().title }), el("p", { textContent: d.data().text }),
-      button("Remove", () => fs.deleteDoc(fs.doc(db, "giveaways", d.id)).catch(() => alert("Could not remove."))))));
+  // Prices: everyone reads them live, only the admin saves them
+  let pricesChanged = 0, editing = false;
+  function priceFields() {
+    const field = (label, key, value) => el("label", {}, el("span", { textContent: label }),
+      el("input", { type: "number", min: "0", step: "any", inputMode: "decimal", name: key, value }));
+    const groups = [];
+    for (const material in PRICES) for (const type in PRICES[material]) {
+      const p = PRICES[material][type], key = material + "." + type;
+      groups.push(el("fieldset", {}, el("legend", { textContent: `${TYPES[type]} (${material})` }),
+        field("Price", key + ".base", p.base), ...EXTRAS.map((name, i) => field("+ " + name, key + "." + i, p.extras[i]))));
+    }
+    groups.push(el("fieldset", {}, el("legend", { textContent: "Other" }),
+      field("Remove logo", "logo", LOGO_FEE), field("Lowest price", "minimum", MINIMUM)));
+    $("priceFields").replaceChildren(...groups);
   }
-  fs.onSnapshot(fs.collection(db, "giveaways"), snap => { gives = snap.docs; refreshGives(); }, error => console.error(error));
-  $("giveForm").onsubmit = async event => {
+  priceFields();
+  $("priceForm").addEventListener("input", () => { editing = true; $("priceMsg").textContent = "Not saved yet."; });
+  const priceDoc = fs.doc(db, "settings", "prices");
+  fs.onSnapshot(priceDoc, snap => {
+    const saved = snap.data();
+    if (!saved) return;
+    pricesChanged = saved.updatedAt?.seconds ?? Date.now() / 1000;
+    usePrices(saved);
+    try { localStorage.setItem("prices", JSON.stringify(saved)); } catch {}
+    calculate(); syncBar();
+    if (!editing) priceFields();
+    if (isAdmin()) showAll();
+  }, error => console.error(error));
+  $("priceForm").onsubmit = async event => {
     event.preventDefault();
+    const inputs = [...$("priceForm").querySelectorAll("input")];
+    const wrong = inputs.find(i => i.value.trim() === "" || !(Number(i.value) >= 0 && Number(i.value) < 1e6));
+    if (wrong) { $("priceMsg").textContent = "Fill in every box with a number."; return wrong.focus(); }
+    const value = name => Number(inputs.find(i => i.name === name).value);
+    const prices = {};
+    for (const material in PRICES) {
+      prices[material] = {};
+      for (const type in PRICES[material]) prices[material][type] =
+        { base: value(`${material}.${type}.base`), extras: EXTRAS.map((_, i) => value(`${material}.${type}.${i}`)) };
+    }
+    $("priceMsg").textContent = "Saving...";
     try {
-      await fs.addDoc(fs.collection(db, "giveaways"), { title: $("gTitle").value.trim(), text: $("gText").value.trim() });
-      $("giveForm").reset();
-    } catch { alert("Could not add the giveaway."); }
+      await fs.setDoc(priceDoc, { prices, logo: value("logo"), minimum: value("minimum"), updatedAt: fs.serverTimestamp() });
+      editing = false;
+      priceFields();
+      $("priceMsg").textContent = "Saved! New orders use these prices.";
+    } catch (error) {
+      console.error(error);
+      $("priceMsg").textContent = "Could not save. Publish the new database rules first.";
+    }
   };
 }
 start().catch(error => { console.error(error); note("me", "Could not connect. Try again later."); });
